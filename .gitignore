@@ -1,0 +1,28 @@
+# Secrets
+.env
+.env.*
+!.env.example
+.streamlit/secrets.toml
+
+# Database (자동 생성됨)
+data/*.db
+data/*.db-journal
+*.sqlite3
+
+# 업로드된 프로필 이미지 (개인정보)
+assets/images/*
+!assets/images/.gitkeep
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+*.egg-info/
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
