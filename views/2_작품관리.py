@@ -92,9 +92,9 @@ def render_detail(project_id: int) -> None:
                     ui.html_block(f'<div class="cm-row" style="margin:.35rem 0">'
                                   f'{ui.avatar(r["actor_name"], r["actor_image"], 36)}'
                                   f'<div style="flex:1"><b>{r["rank"]}위 {ui.esc(r["actor_name"])}</b>'
-                                  f'<div style="font-size:.78rem;color:#7A6E96">{r["actor_age"]}세 · '
+                                  f'<div style="font-size:.78rem;color:#8A8A8A">{r["actor_age"]}세 · '
                                   f'{ui.esc(r["actor_genres"])}</div></div>'
-                                  f'<b style="color:#4A3B73">{r["total_score"]:.1f}</b></div>')
+                                  f'<b style="color:#111111">{r["total_score"]:.1f}</b></div>')
                 with btn_col:
                     ui.actor_profile_button(r["actor_id"], r["actor_name"], f"pj_prof_{r['match_id']}",
                                             "views/2_작품관리.py", label="프로필")

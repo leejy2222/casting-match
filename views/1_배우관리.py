@@ -94,7 +94,7 @@ def render_detail(actor_id: int) -> None:
                       f'{ui.avatar(actor["name"], actor.get("profile_image"), 150)}</div>')
     with head_r:
         ui.html_block(f'<div style="font-size:1.8rem;font-weight:800">{ui.esc(actor["name"])}'
-                      f' <span style="font-size:.9rem;color:#A99FC0">#{actor["actor_id"]}</span></div>')
+                      f' <span style="font-size:.9rem;color:#A5A5A5">#{actor["actor_id"]}</span></div>')
         ui.html_block(ui.actor_profile_html(actor))
 
     t_hist, t_edit, t_del = st.tabs(["📈 매칭 이력", "✏️ 정보 수정", "🗑️ 삭제"])

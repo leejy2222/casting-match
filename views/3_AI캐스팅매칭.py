@@ -45,14 +45,14 @@ def render_result_cards(results: list[dict], key_prefix: str) -> None:
             <div style="flex:1;min-width:220px">
               <div style="font-size:1.35rem;font-weight:800">{ui.esc(a['name'])}
                 {'<span class="cm-chip amber">BEST MATCH</span>' if r['rank'] == 1 else ''}</div>
-              <div class="meta" style="color:#7A6E96;font-size:.85rem">{a['age']}세 · {ui.esc(a['gender'])} ·
+              <div class="meta" style="color:#8A8A8A;font-size:.85rem">{a['age']}세 · {ui.esc(a['gender'])} ·
                 경력 {a['experience_years']}년</div>
               <div style="margin-top:.4rem">{ui.chips(a['genres'])}{ui.chips(a['acting_style'], 'metal')}</div>
-              <div style="margin-top:.7rem" class="cm-reason"><b style="font-size:.78rem;color:#65509A">
+              <div style="margin-top:.7rem" class="cm-reason"><b style="font-size:.78rem;color:#4A4A4A">
                 추천 이유 · {src}</b><br>{ui.esc(r['reason'])}</div>
             </div>
             <div style="width:240px">
-              <div style="text-align:right"><span style="color:#A99FC0;font-size:.8rem">최종 적합도</span><br>
+              <div style="text-align:right"><span style="color:#A5A5A5;font-size:.8rem">최종 적합도</span><br>
                 <span class="cm-total">{r['total']:.1f}</span>{ui.grade_html(r['total'])}</div>
               <div style="margin-top:.6rem">{ui.score_bars(r['scores'])}</div>
             </div>
@@ -161,10 +161,10 @@ def _chat_result_row(r: dict) -> str:
     top = " top" if r["rank"] == 1 else ""
     return ui.compact(f"""
     <div class="cm-chatres{top}"><div class="cm-row" style="gap:.75rem">
-      <div style="font-weight:900;color:{'#2E2548' if r['rank'] == 1 else '#A99FC0'};width:1.4rem">{r['rank']}</div>
+      <div style="font-weight:900;color:{'#111111' if r['rank'] == 1 else '#A5A5A5'};width:1.4rem">{r['rank']}</div>
       {ui.avatar(a['name'], a.get('profile_image'), 42)}
       <div style="flex:1"><b>{ui.esc(a['name'])}</b>
-        <span style="color:#7A6E96;font-size:.8rem"> {a['age']}세 · {ui.esc(a['gender'])} · 경력 {a['experience_years']}년</span>
+        <span style="color:#8A8A8A;font-size:.8rem"> {a['age']}세 · {ui.esc(a['gender'])} · 경력 {a['experience_years']}년</span>
         <div>{ui.chips(a['genres'])}{ui.chips(a['acting_style'], 'metal')}</div></div>
       <div style="text-align:right"><span class="cm-total" style="font-size:1.45rem">{r['total']:.1f}</span>
         {ui.grade_html(r['total'])}</div>
