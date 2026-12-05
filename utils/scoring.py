@@ -96,6 +96,8 @@ def age_score(age: int, age_min: int, age_max: int) -> float:
 
 
 def genre_score(actor_genres: str, project_genre: str) -> float:
+    if not (project_genre or "").strip():  # 장르 조건 없음
+        return 100.0
     genres = split_tags(actor_genres)
     if any(tags_match(g, project_genre) for g in genres):
         return 100.0

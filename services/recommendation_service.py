@@ -17,14 +17,21 @@ def template_reason(project: dict, actor: dict, scores: dict, details: dict) -> 
     name = actor["name"]
     parts: list[str] = []
 
+    age_given = not (project["age_min"] <= 1 and project["age_max"] >= 120)
+    genre_given = bool((project.get("genre") or "").strip())
+
     # 나이
-    if scores["age"] >= 100:
+    if not age_given:
+        pass
+    elif scores["age"] >= 100:
         parts.append(f"{actor['age']}세로 희망 연령대({project['age_min']}~{project['age_max']}세)에 정확히 부합합니다")
     elif scores["age"] >= 50:
         parts.append(f"{actor['age']}세로 희망 연령대({project['age_min']}~{project['age_max']}세)와 근접합니다")
 
     # 장르
-    if details.get("genre_exact"):
+    if not genre_given:
+        pass
+    elif details.get("genre_exact"):
         parts.append(f"'{project['genre']}' 장르를 전문 분야로 보유하고 있습니다")
     elif scores["genre"] > 0:
         parts.append(f"전문 장르({actor['genres']})가 '{project['genre']}' 장르와 연관성이 높습니다")

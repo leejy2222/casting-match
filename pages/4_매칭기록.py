@@ -7,7 +7,10 @@ from models import casting as casting_model
 from models import project as project_model
 from utils import charts, ui
 
-ui.setup_page("매칭 기록", "🗂️")
+ui.setup_page("매칭 기록", "🗂️", "pages/4_매칭기록.py")
+ss = st.session_state
+ss.setdefault("runs_table_ver", 0)
+ui.page_back()
 ui.hero("MATCH HISTORY", "매칭 기록", "저장된 AI 매칭 결과를 실행별·작품별·배우별로 조회합니다.")
 
 SCORE_COLS = {"rank": "순위", "actor_name": "배우", "total_score": "적합도", "age_score": "나이",
@@ -36,17 +39,24 @@ with tab_runs:
         df.columns = ["실행 ID", "매칭 일시", "작품", "배역", "1순위", "최고 점수", "추천 수", "추천 이유"]
         st.caption(f"총 {len(runs)}회 실행 · 행을 선택하면 상세 결과를 볼 수 있습니다.")
         event = st.dataframe(df, hide_index=True, width="stretch", on_select="rerun",
-                             selection_mode="single-row", key="runs_table",
+                             selection_mode="single-row", key=f"runs_table_{ss.runs_table_ver}",
                              column_config={"최고 점수": st.column_config.ProgressColumn(
                                  "최고 점수", min_value=0, max_value=100, format="%.1f")})
         if event.selection.rows:
             run_id = df.iloc[event.selection.rows[0]]["실행 ID"]
             rows = casting_model.get_run(run_id)
-            ui.section(f"{rows[0]['project_title']} · {rows[0]['role_name']}  ({rows[0]['matched_at']})")
+            hb, ht = st.columns([0.05, 0.95], vertical_alignment="center")
+            with hb:
+                if ui.back_button("run_detail_back", "선택 해제하고 기록 목록으로"):
+                    ss.runs_table_ver += 1
+                    st.rerun()
+            with ht:
+                ui.section(f"{rows[0]['project_title']} · {rows[0]['role_name']}  ({rows[0]['matched_at']})")
             result_table(rows)
             with st.expander("이 실행 기록 삭제"):
                 if st.button("삭제", key=f"del_{run_id}", type="primary"):
                     casting_model.delete_run(run_id)
+                    ss.runs_table_ver += 1
                     st.rerun()
 
 with tab_project:

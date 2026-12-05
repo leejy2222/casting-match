@@ -11,7 +11,8 @@ from models import project as project_model
 from services import ai_service
 from utils import charts, ui
 
-ui.setup_page("대시보드", "🎬")
+ui.setup_page("대시보드", "🎬", "app.py")
+ui.page_back()
 
 ui.hero(
     "AI CASTING PLATFORM",

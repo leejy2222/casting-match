@@ -8,13 +8,26 @@ from utils import charts, ui
 from utils.helpers import (ACTOR_GENDERS, GENRES, SKILL_SUGGESTIONS, STYLE_SUGGESTIONS, delete_image,
                            join_tags, save_uploaded_image, split_tags)
 
-ui.setup_page("배우 관리", "🎭")
-ui.hero("ACTOR DATABASE", "배우 관리", "배우 프로필을 등록·검색하고 상세 정보와 매칭 이력을 확인합니다.")
+ui.setup_page("배우 관리", "🎭", "pages/1_배우관리.py")
 
 PAGE_SIZE = 12
 ss = st.session_state
 ss.setdefault("actor_detail", None)
 ss.setdefault("actor_flash", None)
+ss.setdefault("actor_table_ver", 0)
+
+
+def close_actor_detail() -> bool:
+    """상세 화면을 닫는다 (표 선택 상태도 초기화). 열려 있었으면 True."""
+    if not ss.actor_detail:
+        return False
+    ss.actor_detail = None
+    ss.actor_table_ver += 1
+    return True
+
+
+ui.page_back(close_actor_detail)
+ui.hero("ACTOR DATABASE", "배우 관리", "배우 프로필을 등록·검색하고 상세 정보와 매칭 이력을 확인합니다.")
 
 if ss.actor_flash:
     st.success(ss.actor_flash)
@@ -64,8 +77,8 @@ def render_detail(actor_id: int) -> None:
         st.warning("배우 정보를 찾을 수 없습니다.")
         ss.actor_detail = None
         return
-    if st.button("← 목록으로"):
-        ss.actor_detail = None
+    if ui.back_button("actor_detail_back", "배우 목록으로 돌아가기"):
+        close_actor_detail()
         st.rerun()
 
     head_l, head_r = st.columns([1, 3])
@@ -111,7 +124,7 @@ def render_detail(actor_id: int) -> None:
         if st.button("배우 삭제", type="primary", disabled=not confirm):
             actor_model.delete_actor(actor_id)
             delete_image(actor.get("profile_image"))
-            ss.actor_detail = None
+            close_actor_detail()
             ss.actor_flash = f"'{actor['name']}' 배우가 삭제되었습니다."
             st.rerun()
 
@@ -139,7 +152,7 @@ def render_list() -> None:
                                    "genres", "acting_style", "skills"]]
         df.columns = ["ID", "이름", "나이", "성별", "키", "경력(년)", "전문 장르", "연기 스타일", "특기"]
         event = st.dataframe(df, hide_index=True, width="stretch", on_select="rerun",
-                             selection_mode="single-row", key="actor_table")
+                             selection_mode="single-row", key=f"actor_table_{ss.actor_table_ver}")
         st.caption("행을 선택하면 상세 프로필로 이동합니다.")
         if event.selection.rows:
             ss.actor_detail = int(df.iloc[event.selection.rows[0]]["ID"])

@@ -8,12 +8,22 @@ from utils import ui
 from utils.helpers import (GENRES, PROJECT_GENDERS, PROJECT_STATUSES, SKILL_SUGGESTIONS,
                            STYLE_SUGGESTIONS, join_tags, split_tags)
 
-ui.setup_page("작품 관리", "🎞️")
-ui.hero("PROJECTS & ROLES", "작품 관리", "작품과 모집 배역을 등록하고 모집 조건을 관리합니다.")
+ui.setup_page("작품 관리", "🎞️", "pages/2_작품관리.py")
 
 ss = st.session_state
 ss.setdefault("project_detail", None)
 ss.setdefault("project_flash", None)
+
+
+def close_project_detail() -> bool:
+    if not ss.project_detail:
+        return False
+    ss.project_detail = None
+    return True
+
+
+ui.page_back(close_project_detail)
+ui.hero("PROJECTS & ROLES", "작품 관리", "작품과 모집 배역을 등록하고 모집 조건을 관리합니다.")
 if ss.project_flash:
     st.success(ss.project_flash)
     ss.project_flash = None
@@ -59,10 +69,11 @@ def render_detail(project_id: int) -> None:
         ss.project_detail = None
         st.warning("작품 정보를 찾을 수 없습니다.")
         return
-    b1, b2, _ = st.columns([1, 1.4, 4])
-    if b1.button("← 목록으로"):
-        ss.project_detail = None
-        st.rerun()
+    b1, b2, _ = st.columns([0.3, 1.6, 6], vertical_alignment="center")
+    with b1:
+        if ui.back_button("project_detail_back", "작품 목록으로 돌아가기"):
+            close_project_detail()
+            st.rerun()
     if b2.button("✨ 이 작품으로 매칭", type="primary"):
         ss.match_project_id = project_id
         st.switch_page("pages/3_AI캐스팅매칭.py")

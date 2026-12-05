@@ -93,20 +93,66 @@ html, body, [class*="css"], .stMarkdown, .stButton button, input, textarea, sele
 .cm-kv .k { color: #64748B; font-weight: 600; }
 .cm-kv .v { color: #0F172A; }
 div.stButton > button[kind="primary"] { background: linear-gradient(135deg, #4F46E5, #7C3AED); border: 0; }
+div.stButton > button[kind="tertiary"] { color: #4F46E5; font-size: 1.15rem; padding: .1rem .35rem; min-height: 0; }
+div.stButton > button[kind="tertiary"]:hover { background: #EEF2FF; border-radius: 8px; }
+.cm-chatres { background:#fff; border:1px solid #E2E8F0; border-radius:12px; padding:.55rem .8rem; margin:.3rem 0; }
+.cm-chatres.top { border:1.5px solid #F59E0B; }
+.cm-cond { background:#F8FAFC; border:1px solid #E2E8F0; border-radius:12px; padding:.8rem 1rem; }
 </style>
 """
 
 
-def setup_page(title: str, icon: str = "🎬") -> None:
-    """모든 페이지 공통: 페이지 설정 + DB 자동 생성 + 스타일 주입 + 사이드바."""
+def setup_page(title: str, icon: str = "🎬", page_path: str = "app.py") -> None:
+    """모든 페이지 공통: 페이지 설정 + DB 자동 생성 + 스타일 주입 + 사이드바 + 방문 기록."""
     st.set_page_config(page_title=f"{title} · CASTING MATCH", page_icon=icon, layout="wide")
     init_db()
     st.markdown(_CSS, unsafe_allow_html=True)
+    _track_page(page_path)
     with st.sidebar:
         st.markdown("### 🎬 CASTING MATCH")
         st.caption("AI 기반 배우-작품 캐스팅 매칭 플랫폼")
         st.divider()
         st.caption("⚠️ " + VIRTUAL_NOTICE)
+
+
+# ---------------------------------------------------------------- 돌아가기 (이전 화면)
+def _track_page(path: str) -> None:
+    stack = st.session_state.setdefault("_nav_stack", [])
+    if not stack or stack[-1] != path:
+        stack.append(path)
+        del stack[:-20]
+
+
+def has_previous_page() -> bool:
+    return len(st.session_state.get("_nav_stack", [])) > 1
+
+
+def go_back_page() -> None:
+    """직전에 방문한 페이지로 이동 (기록이 없으면 대시보드)."""
+    stack = st.session_state.setdefault("_nav_stack", [])
+    if stack:
+        stack.pop()  # 현재 페이지
+    target = stack.pop() if stack else "app.py"
+    st.switch_page(target)
+
+
+def back_button(key: str, help_text: str = "이전 화면으로 돌아가기") -> bool:
+    """작은 화살표 아이콘 버튼."""
+    return st.button("", icon=":material/arrow_back:", key=key, help=help_text, type="tertiary")
+
+
+def page_back(close_detail=None) -> None:
+    """페이지 상단 돌아가기 버튼.
+
+    close_detail: 세부 화면이 열려 있으면 그것을 닫고 True를 반환하는 함수.
+    세부 화면이 없으면 직전 페이지로 이동한다.
+    """
+    if not has_previous_page() and close_detail is None:
+        return
+    if back_button("_page_back"):
+        if close_detail is not None and close_detail():
+            st.rerun()
+        go_back_page()
 
 
 def compact(content: str) -> str:

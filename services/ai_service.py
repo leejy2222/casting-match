@@ -53,6 +53,43 @@ def _build_prompt(project: dict, actor: dict, scores: dict, total: float) -> str
 [매칭 점수] 총점 {total:.1f}점 ({score_text})"""
 
 
+def extract_conditions(text: str, genres: list[str]) -> dict | None:
+    """자연어 배역 설명에서 캐스팅 조건을 JSON으로 추출한다. 실패하면 None."""
+    global _last_error
+    if not is_available():
+        return None
+    try:
+        import json
+
+        from openai import OpenAI
+
+        client = OpenAI(api_key=os.environ["OPENAI_API_KEY"], timeout=20.0, max_retries=1)
+        prompt = (
+            "다음 캐스팅 요청 문장에서 조건을 추출해 JSON 객체로만 답하세요. 언급되지 않은 항목은 null 또는 빈 배열.\n"
+            f"- genre: {genres} 중 하나 또는 null\n"
+            "- gender: '남성' | '여성' | '무관' | null\n"
+            "- age_min, age_max: 정수 또는 null (예: 30대 → 30, 39)\n"
+            "- styles: 연기 스타일 키워드 배열 (예: 카리스마, 냉철함, 순수함, 코믹)\n"
+            "- skills: 특기 배열 (예: 승마, 검술, 영어, 피아노, 사투리(전라도))\n"
+            "- min_experience: 최소 경력 연수 정수 또는 null\n\n"
+            f"문장: {text}"
+        )
+        response = client.chat.completions.create(
+            model=os.getenv("OPENAI_MODEL", DEFAULT_MODEL),
+            messages=[{"role": "user", "content": prompt}],
+            response_format={"type": "json_object"},
+            temperature=0,
+            max_tokens=300,
+        )
+        data = json.loads(response.choices[0].message.content or "{}")
+        _last_error = None
+        return data if isinstance(data, dict) else None
+    except Exception as exc:
+        _last_error = f"{type(exc).__name__}: {exc}"
+        logger.warning("OpenAI 조건 추출 실패, 규칙 기반으로 대체: %s", _last_error)
+        return None
+
+
 def generate_reason(project: dict, actor: dict, scores: dict, total: float) -> str | None:
     """생성형 AI로 추천 이유를 만든다. 실패하면 None."""
     global _last_error
