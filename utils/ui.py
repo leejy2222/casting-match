@@ -97,12 +97,21 @@ div.stButton > button[kind="tertiary"] { color: #4F46E5; font-size: 1.15rem; pad
 div.stButton > button[kind="tertiary"]:hover { background: #EEF2FF; border-radius: 8px; }
 .cm-chatres { background:#fff; border:1px solid #E2E8F0; border-radius:12px; padding:.55rem .8rem; margin:.3rem 0; }
 .cm-chatres.top { border:1.5px solid #F59E0B; }
+/* 사이드바 열기/닫기 아이콘: << >> 대신 ☰ (가로 막대 3개), 항상 표시 */
+[data-testid="stSidebarCollapseButton"], [data-testid="stSidebarCollapseButton"] * { visibility: visible !important; }
+[data-testid="stSidebarCollapseButton"] [data-testid="stIconMaterial"],
+[data-testid="stExpandSidebarButton"] [data-testid="stIconMaterial"] { font-size: 0 !important; line-height: 0; }
+[data-testid="stSidebarCollapseButton"] [data-testid="stIconMaterial"]::before,
+[data-testid="stExpandSidebarButton"] [data-testid="stIconMaterial"]::before {
+    content: "menu"; font-family: "Material Symbols Rounded"; font-size: 1.75rem; line-height: 1;
+    font-feature-settings: "liga"; -webkit-font-feature-settings: "liga"; display: inline-block; }
+[data-testid="stExpandSidebarButton"] [data-testid="stIconMaterial"]::before { color: #312E81; }
 .cm-cond { background:#F8FAFC; border:1px solid #E2E8F0; border-radius:12px; padding:.8rem 1rem; }
 </style>
 """
 
 
-def setup_page(title: str, icon: str = "🎬", page_path: str = "app.py") -> None:
+def setup_page(title: str, icon: str = "🎬", page_path: str = "pages/home.py") -> None:
     """모든 페이지 공통: 페이지 설정 + DB 자동 생성 + 스타일 주입 + 사이드바 + 방문 기록."""
     st.set_page_config(page_title=f"{title} · CASTING MATCH", page_icon=icon, layout="wide")
     init_db()
@@ -132,8 +141,25 @@ def go_back_page() -> None:
     stack = st.session_state.setdefault("_nav_stack", [])
     if stack:
         stack.pop()  # 현재 페이지
-    target = stack.pop() if stack else "app.py"
+    target = stack.pop() if stack else "pages/home.py"
     st.switch_page(target)
+
+
+ACTOR_PAGE = "pages/1_배우관리.py"
+
+
+def actor_profile_button(actor_id: int, name: str, key: str, from_page: str,
+                         label: str | None = None, extra_state: dict | None = None) -> None:
+    """추천된 배우의 상세 프로필(배우관리)로 바로 이동하는 버튼.
+
+    상세 화면에서 돌아가기를 누르면 from_page로 돌아온다.
+    """
+    if st.button(label or f"{name} 상세 프로필", key=key, icon=":material/person:", width="stretch"):
+        st.session_state.actor_detail = actor_id
+        st.session_state.actor_detail_from = from_page
+        for k, v in (extra_state or {}).items():
+            st.session_state[k] = v
+        st.switch_page(ACTOR_PAGE)
 
 
 def back_button(key: str, help_text: str = "이전 화면으로 돌아가기") -> bool:

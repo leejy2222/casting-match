@@ -80,6 +80,9 @@ with tab_project:
                              f'<div class="name" style="margin-top:.4rem">{r["rank"]}위 {ui.esc(r["actor_name"])}</div>'
                              f'<div class="cm-total" style="font-size:1.5rem;margin-top:.3rem">{r["total_score"]:.1f}</div>'
                              f'</div>', unsafe_allow_html=True)
+                with col:
+                    ui.actor_profile_button(r["actor_id"], r["actor_name"], f"hist_prof_{r['match_id']}",
+                                            "pages/4_매칭기록.py", label="프로필")
             result_table(rows)
         else:
             result_table(rows, {"matched_at": "매칭 일시"})

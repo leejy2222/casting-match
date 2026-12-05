@@ -18,11 +18,17 @@ ss.setdefault("actor_table_ver", 0)
 
 
 def close_actor_detail() -> bool:
-    """상세 화면을 닫는다 (표 선택 상태도 초기화). 열려 있었으면 True."""
+    """상세 화면을 닫는다 (표 선택 상태도 초기화). 열려 있었으면 True.
+
+    다른 페이지(추천 결과 등)에서 상세 프로필로 들어왔다면 그 페이지로 돌아간다.
+    """
     if not ss.actor_detail:
         return False
     ss.actor_detail = None
     ss.actor_table_ver += 1
+    if ss.get("actor_detail_from"):
+        ss.actor_detail_from = None
+        ui.go_back_page()
     return True
 
 
@@ -77,7 +83,8 @@ def render_detail(actor_id: int) -> None:
         st.warning("배우 정보를 찾을 수 없습니다.")
         ss.actor_detail = None
         return
-    if ui.back_button("actor_detail_back", "배우 목록으로 돌아가기"):
+    back_help = "추천 결과로 돌아가기" if ss.get("actor_detail_from") else "배우 목록으로 돌아가기"
+    if ui.back_button("actor_detail_back", back_help):
         close_actor_detail()
         st.rerun()
 
@@ -156,6 +163,7 @@ def render_list() -> None:
         st.caption("행을 선택하면 상세 프로필로 이동합니다.")
         if event.selection.rows:
             ss.actor_detail = int(df.iloc[event.selection.rows[0]]["ID"])
+            ss.actor_detail_from = None
             st.rerun()
         return
 
@@ -169,6 +177,7 @@ def render_list() -> None:
                 ui.html_block(ui.actor_card(actor))
                 if st.button("상세 프로필 보기", key=f"open_{actor['actor_id']}", width="stretch"):
                     ss.actor_detail = actor["actor_id"]
+                    ss.actor_detail_from = None
                     st.rerun()
     if pages > 1:
         st.caption(f"{page} / {pages} 페이지")
@@ -186,6 +195,7 @@ def render_register() -> None:
                 new_id = actor_model.create_actor(data)
                 ss.actor_flash = f"'{data['name']}' 배우가 등록되었습니다. (ID {new_id})"
                 ss.actor_detail = new_id
+                ss.actor_detail_from = None
                 st.rerun()
             except ValueError as e:
                 st.error(str(e))

@@ -29,6 +29,9 @@ AI_OK = ai_service.is_available()
 
 
 # ================================================================ 공통: TOP 5 상세 카드
+TAB_PROJECT, TAB_CHAT = "📋 등록 작품으로 매칭", "💬 챗봇으로 추천받기"
+
+
 def render_result_cards(results: list[dict], key_prefix: str) -> None:
     for r in results:
         a = r["actor"]
@@ -55,7 +58,12 @@ def render_result_cards(results: list[dict], key_prefix: str) -> None:
             </div>
           </div>
         </div>""")
-        with st.expander(f"{a['name']} 상세 프로필 · 분석 근거"):
+        _, btn_col = st.columns([3, 1])
+        with btn_col:
+            ui.actor_profile_button(a["actor_id"], a["name"], f"{key_prefix}_prof_{a['actor_id']}", PAGE,
+                                    label=f"{a['name']} 상세 프로필로 이동",
+                                    extra_state={"match_tab": TAB_PROJECT})
+        with st.expander(f"{a['name']} 분석 근거 · 프로필 요약"):
             p1, p2 = st.columns([3, 2])
             p1.markdown(ui.actor_profile_html(a), unsafe_allow_html=True)
             d = r["details"]
@@ -103,6 +111,8 @@ def render_project_matching() -> None:
             if project["gender"] != "무관":
                 st.caption(f"희망 성별이 '{project['gender']}'(으)로 지정되어 해당 성별 배우만 후보가 됩니다.")
             run = st.button("✨ AI 매칭 실행", type="primary", width="stretch")
+            if run:
+                ss.match_tab = TAB_PROJECT
 
         if run:
             with st.spinner("배우 데이터를 분석하는 중입니다..."):
@@ -243,7 +253,14 @@ def render_chat() -> None:
                     st.markdown(m["content"])
                     results = m.get("results") or []
                     if results:
-                        ui.html_block("".join(_chat_result_row(r) for r in results))
+                        for r in results:
+                            row_col, btn_col = st.columns([5, 1.1], vertical_alignment="center")
+                            with row_col:
+                                ui.html_block(_chat_result_row(r))
+                            with btn_col:
+                                ui.actor_profile_button(r["actor"]["actor_id"], r["actor"]["name"],
+                                                        f"chat_prof_{i}_{r['actor']['actor_id']}", PAGE,
+                                                        label="프로필", extra_state={"match_tab": TAB_CHAT})
                         if i == last_idx:
                             with st.expander("추천 이유 · 항목별 점수 자세히 보기"):
                                 st.plotly_chart(charts.stacked_contribution(results), width="stretch",
@@ -260,11 +277,12 @@ def render_chat() -> None:
     text = prompt or ss.chat_pending
     if text:
         ss.chat_pending = None
+        ss.match_tab = TAB_CHAT
         _process_message(text.strip(), use_ai)
         st.rerun()
 
 
-tab_project, tab_chat = st.tabs(["📋 등록 작품으로 매칭", "💬 챗봇으로 추천받기"])
+tab_project, tab_chat = st.tabs([TAB_PROJECT, TAB_CHAT], default=ss.get("match_tab") or TAB_PROJECT)
 with tab_project:
     render_project_matching()
 with tab_chat:

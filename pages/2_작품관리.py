@@ -87,12 +87,17 @@ def render_detail(project_id: int) -> None:
         latest = casting_model.get_results_by_project(project_id)
         if latest:
             for r in latest:
-                ui.html_block(f'<div class="cm-row" style="margin:.35rem 0">'
-                              f'{ui.avatar(r["actor_name"], r["actor_image"], 36)}'
-                              f'<div style="flex:1"><b>{r["rank"]}위 {ui.esc(r["actor_name"])}</b>'
-                              f'<div style="font-size:.78rem;color:#64748B">{r["actor_age"]}세 · '
-                              f'{ui.esc(r["actor_genres"])}</div></div>'
-                              f'<b style="color:#4F46E5">{r["total_score"]:.1f}</b></div>')
+                row_col, btn_col = st.columns([4, 1.2], vertical_alignment="center")
+                with row_col:
+                    ui.html_block(f'<div class="cm-row" style="margin:.35rem 0">'
+                                  f'{ui.avatar(r["actor_name"], r["actor_image"], 36)}'
+                                  f'<div style="flex:1"><b>{r["rank"]}위 {ui.esc(r["actor_name"])}</b>'
+                                  f'<div style="font-size:.78rem;color:#64748B">{r["actor_age"]}세 · '
+                                  f'{ui.esc(r["actor_genres"])}</div></div>'
+                                  f'<b style="color:#4F46E5">{r["total_score"]:.1f}</b></div>')
+                with btn_col:
+                    ui.actor_profile_button(r["actor_id"], r["actor_name"], f"pj_prof_{r['match_id']}",
+                                            "pages/2_작품관리.py", label="프로필")
             st.caption(f"매칭 일시: {latest[0]['matched_at']}")
         else:
             st.info("아직 매칭을 실행하지 않았습니다.")
