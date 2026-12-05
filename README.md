@@ -80,10 +80,12 @@ source .venv/bin/activate
 pip install -r requirements.txt
 
 # 4. 실행
-streamlit run app.py
+python -m streamlit run app.py
 ```
 
 브라우저에서 `http://localhost:8501` 이 열립니다.
+
+> 💡 Windows에서 `streamlit` 명령어를 찾을 수 없다는 오류가 나면, 위처럼 `python -m streamlit run app.py`로 실행하세요. (Streamlit 실행 파일 폴더가 PATH에 없을 때 생기는 문제입니다.)
 **최초 실행 시 `data/casting_match.db`와 테이블이 자동 생성되고, 가상 배우 34명과 작품 7편이 함께 등록됩니다.**
 
 ### (선택) OpenAI로 추천 이유 생성

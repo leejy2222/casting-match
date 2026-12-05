@@ -1,6 +1,6 @@
 """CASTING MATCH - 메인 대시보드.
 
-실행: streamlit run app.py
+실행: python -m streamlit run app.py
 """
 import pandas as pd
 import streamlit as st
