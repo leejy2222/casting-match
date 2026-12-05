@@ -47,7 +47,7 @@ def render_result_cards(results: list[dict], key_prefix: str) -> None:
                 {'<span class="cm-chip amber">BEST MATCH</span>' if r['rank'] == 1 else ''}</div>
               <div class="meta" style="color:#7A6E96;font-size:.85rem">{a['age']}세 · {ui.esc(a['gender'])} ·
                 경력 {a['experience_years']}년</div>
-              <div style="margin-top:.4rem">{ui.chips(a['genres'])}{ui.chips(a['acting_style'], 'amber')}</div>
+              <div style="margin-top:.4rem">{ui.chips(a['genres'])}{ui.chips(a['acting_style'], 'metal')}</div>
               <div style="margin-top:.7rem" class="cm-reason"><b style="font-size:.78rem;color:#65509A">
                 추천 이유 · {src}</b><br>{ui.esc(r['reason'])}</div>
             </div>
@@ -165,7 +165,7 @@ def _chat_result_row(r: dict) -> str:
       {ui.avatar(a['name'], a.get('profile_image'), 42)}
       <div style="flex:1"><b>{ui.esc(a['name'])}</b>
         <span style="color:#7A6E96;font-size:.8rem"> {a['age']}세 · {ui.esc(a['gender'])} · 경력 {a['experience_years']}년</span>
-        <div>{ui.chips(a['genres'])}{ui.chips(a['acting_style'], 'amber')}</div></div>
+        <div>{ui.chips(a['genres'])}{ui.chips(a['acting_style'], 'metal')}</div></div>
       <div style="text-align:right"><span class="cm-total" style="font-size:1.45rem">{r['total']:.1f}</span>
         {ui.grade_html(r['total'])}</div>
     </div></div>""")

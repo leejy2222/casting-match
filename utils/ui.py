@@ -118,7 +118,7 @@ code, pre { font-family: 'Source Code Pro', monospace !important; }
 .cm-metric .value { color: #2E2548; font-size: 1.9rem; font-weight: 800; line-height: 1.2; margin-top: .2rem; }
 .cm-metric .sub { color: #A99FC0; font-size: .78rem; }
 
-.cm-card { border-radius: 18px; padding: 1.1rem 1.2rem; height: 100%; }
+.cm-card { border-radius: 18px; padding: 1.1rem 1.2rem; height: calc(100% - .9rem); margin-bottom: .9rem; }
 .cm-card .name { font-weight: 800; font-size: 1.08rem; color: #2E2548; }
 .cm-card .meta { color: #7A6E96; font-size: .83rem; margin-top: .1rem; }
 .cm-card .desc { color: #5B5275; font-size: .85rem; margin-top: .55rem; line-height: 1.55; }
@@ -128,6 +128,19 @@ code, pre { font-family: 'Source Code Pro', monospace !important; }
            font-size: .74rem; font-weight: 700; background: linear-gradient(180deg, #FFFFFF, #EFE8F7);
            color: #3D3456; border: 1px solid #E6DDF2; }
 .cm-chip.amber { background: var(--grad-accent); color: #3D2F66; border-color: #CDBDEB; }
+/* 연기 스타일 키워드: 금속(쇠) 느낌의 은회색 + 주기적으로 스치는 광택 */
+.cm-chip.metal {
+    position: relative; overflow: hidden; color: #2B2D33; border: 1px solid #B4B7C0;
+    background: linear-gradient(180deg, #FDFDFE 0%, #E4E6EB 38%, #C7CAD2 52%, #DADCE2 70%, #F2F3F6 100%);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.95), inset 0 -1px 0 rgba(60,64,75,.12), 0 1px 3px rgba(60,64,75,.18);
+    text-shadow: 0 1px 0 rgba(255,255,255,.7);
+}
+.cm-chip.metal::after {
+    content: ""; position: absolute; top: -20%; bottom: -20%; left: -60%; width: 40%;
+    background: linear-gradient(105deg, rgba(255,255,255,0) 0%, rgba(255,255,255,.85) 50%, rgba(255,255,255,0) 100%);
+    transform: skewX(-20deg); animation: cm-sheen 4.5s ease-in-out infinite; pointer-events: none;
+}
+@keyframes cm-sheen { 0%, 70% { left: -60%; } 100% { left: 130%; } }
 .cm-chip.green { background: linear-gradient(180deg, #E6DDF2, #D9CFEA); color: #3D3456; border-color: #D9CFEA; }
 .cm-chip.gray { background: #F3EEF9; color: #5B5275; }
 .cm-badge { display: inline-block; padding: .2rem .68rem; border-radius: 999px; font-size: .72rem;
@@ -400,7 +413,7 @@ def actor_card(actor: dict) -> str:
         <div><div class="name">{esc(actor['name'])}</div>
         <div class="meta">{actor['age']}세 · {esc(actor['gender'])}{height} · 경력 {actor['experience_years']}년</div></div></div>
         <div style="margin-top:.6rem">{chips(actor.get('genres', ''))}</div>
-        <div>{chips(actor.get('acting_style', ''), 'amber')}</div>
+        <div>{chips(actor.get('acting_style', ''), 'metal')}</div>
         <div class="desc">{esc(intro)}</div></div>""")
 
 
@@ -414,7 +427,7 @@ def project_card(project: dict) -> str:
         <div class="name" style="margin-top:.5rem">{esc(project['title'])}</div>
         <div class="meta">배역 <b>{esc(project['role_name'])}</b> · {project['age_min']}~{project['age_max']}세 ·
             {esc(project['gender'])} · 경력 {project['min_experience']}년↑</div>
-        <div style="margin-top:.5rem">{chips(project.get('required_style', ''), 'amber')}</div>
+        <div style="margin-top:.5rem">{chips(project.get('required_style', ''), 'metal')}</div>
         <div class="desc">{esc(desc)}</div></div>""")
 
 
@@ -432,7 +445,7 @@ def actor_profile_html(actor: dict) -> str:
         ("연기 경력", f"{actor['experience_years']}년"),
         ("주요 출연작", esc(actor.get("filmography") or "-")),
         ("전문 장르", chips(actor.get("genres", "")) or "-"),
-        ("연기 스타일", chips(actor.get("acting_style", ""), "amber") or "-"),
+        ("연기 스타일", chips(actor.get("acting_style", ""), "metal") or "-"),
         ("특기", chips(actor.get("skills", ""), "green") or "-"),
         ("자기소개", esc(actor.get("introduction") or "-")),
         ("데이터 구분", "가상 데이터" if actor.get("is_virtual") else "사용자 등록"),
@@ -448,7 +461,7 @@ def project_profile_html(project: dict) -> str:
         ("희망 연령대", f"{project['age_min']} ~ {project['age_max']}세"),
         ("희망 성별", esc(project["gender"])),
         ("최소 경력", f"{project['min_experience']}년 이상"),
-        ("연기 스타일", chips(project.get("required_style", ""), "amber") or "-"),
+        ("연기 스타일", chips(project.get("required_style", ""), "metal") or "-"),
         ("요구 특기", chips(project.get("required_skills", ""), "green") or "<span style='color:#A99FC0'>없음</span>"),
         ("캐릭터 설명", esc(project.get("character_description") or "-")),
         ("모집 상태", status_badge(project["status"])),
