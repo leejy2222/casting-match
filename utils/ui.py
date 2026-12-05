@@ -80,7 +80,7 @@ code, pre { font-family: 'Source Code Pro', monospace !important; }
 [data-testid="stExpandSidebarButton"] [data-testid="stIconMaterial"]::before { color: #111111; }
 
 /* ---------- 히어로 ---------- */
-.cm-hero { background: var(--card); border-radius: 36px; padding: 2.3rem 2.6rem; margin-bottom: 1.8rem;
+.cm-hero { background: #F2F3F4; border-radius: 36px; padding: 2.3rem 2.6rem; margin-bottom: 1.8rem;
            box-shadow: var(--neu); }
 .cm-hero .eyebrow { letter-spacing: .22em; font-size: .75rem; font-weight: 800; color: var(--red); }
 .cm-hero h1 { color: #111111; font-size: 2.1rem; font-weight: 800; margin: .35rem 0 .5rem; padding: 0; }
