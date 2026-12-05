@@ -42,6 +42,14 @@ _CSS = """
     --grad-accent: linear-gradient(135deg, #B7A1E2 0%, #CBB4E8 50%, #E4C8E8 100%);
     --grad-accent-strong: linear-gradient(180deg, #C2ADE8 0%, #A891DB 100%);
     --surface: #FFFFFF;
+    /* 부드러운 입체감 (참고 이미지 스타일): 흰 테두리 하이라이트 + 넓게 번지는 옅은 그림자 */
+    --soft-rim: inset 0 1px 0 rgba(255,255,255,.95);
+    --soft-shadow: 0 14px 30px -16px rgba(110,85,170,.38), 0 2px 6px -2px rgba(110,85,170,.10);
+    --soft-shadow-hover: 0 18px 36px -16px rgba(110,85,170,.48), 0 3px 8px -2px rgba(110,85,170,.14);
+    --glass-card: radial-gradient(ellipse at 0% 45%, rgba(214,196,242,.50) 0%, rgba(214,196,242,0) 55%),
+                  radial-gradient(ellipse at 100% 100%, rgba(242,214,236,.45) 0%, rgba(242,214,236,0) 50%),
+                  linear-gradient(160deg, #FFFFFF 0%, #F8F4FC 100%);
+    --btn-primary: linear-gradient(90deg, #F3ECFC 0%, #E1D2F5 45%, #CDB8EC 100%);
     /* 입체감: 탭·사이드바 메뉴(선택하면 새 화면/기능이 열리는 요소)에만 사용 */
 }
 
@@ -84,7 +92,8 @@ code, pre { font-family: 'Source Code Pro', monospace !important; }
 .cm-hero {
     background: var(--grad-lavender);
     border-radius: 22px; padding: 2.2rem 2.4rem; color: #2E2548; margin-bottom: 1.4rem;
-    border: 1px solid #EEE6F7;
+    border: 1.5px solid rgba(255,255,255,.95);
+    box-shadow: 0 0 0 1px #EEE6F7, 0 22px 44px -28px rgba(110,85,170,.45);
 }
 .cm-hero .eyebrow { letter-spacing: .25em; font-size: .75rem; font-weight: 800; color: #8169B8; }
 .cm-hero h1 { color: #2E2548; font-size: 2.1rem; font-weight: 800; margin: .35rem 0 .5rem; padding: 0;
@@ -98,7 +107,11 @@ code, pre { font-family: 'Source Code Pro', monospace !important; }
     transition: border-color .15s ease;
 }
 .cm-card:hover, .cm-chatres:hover { border-color: #D3C3EA !important; }
-[class*="st-key-card_"] { border-radius: 18px !important; padding: 1rem 1.1rem !important; }
+[class*="st-key-card_"] {
+    border-radius: 24px !important; padding: 1.1rem 1.2rem !important;
+    background: var(--glass-card) !important; border: 1.5px solid rgba(255,255,255,.95) !important;
+    box-shadow: 0 0 0 1px #EDE6F6, 0 22px 44px -26px rgba(110,85,170,.40), var(--soft-rim) !important;
+}
 
 .cm-metric { border-radius: 18px; padding: 1.1rem 1.3rem; }
 .cm-metric .label { color: #7A6E96; font-size: .82rem; font-weight: 700; }
@@ -148,45 +161,66 @@ code, pre { font-family: 'Source Code Pro', monospace !important; }
 .cm-chatres.top { border: 1.5px solid #B7A1E2 !important; }
 .cm-cond { border-radius: 14px; padding: .8rem 1rem; }
 
-/* ---------- 버튼 (평면) ---------- */
+/* ---------- 버튼 (참고 이미지: 'Google로 계속하기' / '로그인' 스타일) ---------- */
 div.stButton > button, div.stFormSubmitButton > button, [data-testid="stPageLink"] a {
-    border-radius: 12px; border: 1px solid #DDD2EE; background: #FFFFFF; color: #4A3B73; box-shadow: none;
-    transition: background .12s ease, border-color .12s ease;
+    border-radius: 16px; border: 1px solid rgba(255,255,255,.95); background: #FFFFFF; color: #2E2548;
+    font-weight: 800; box-shadow: 0 0 0 1px #EEE7F7, var(--soft-shadow), var(--soft-rim);
+    transition: transform .15s ease, box-shadow .15s ease;
 }
-div.stButton > button:hover, div.stFormSubmitButton > button:hover {
-    background: #F7F2FC; border-color: #B7A1E2; color: #2E2548;
+div.stButton > button:hover, div.stFormSubmitButton > button:hover, [data-testid="stPageLink"] a:hover {
+    transform: translateY(-1px); color: #2E2548; border-color: rgba(255,255,255,.95);
+    box-shadow: 0 0 0 1px #E4D9F2, var(--soft-shadow-hover), var(--soft-rim);
 }
+div.stButton > button:active, div.stFormSubmitButton > button:active { transform: translateY(0); }
+div.stButton > button p, div.stFormSubmitButton > button p { font-weight: 800; }
 div.stButton > button[kind="primary"], div.stFormSubmitButton > button[kind="primaryFormSubmit"] {
-    background: var(--grad-accent-strong); color: #2E2548; border: 1px solid #A891DB; box-shadow: none;
+    background: var(--btn-primary); color: #2E2548; border: 1px solid rgba(255,255,255,.9);
+    box-shadow: 0 0 0 1px #DCCDF1, 0 16px 30px -14px rgba(120,90,195,.55), var(--soft-rim);
 }
 div.stButton > button[kind="primary"]:hover, div.stFormSubmitButton > button[kind="primaryFormSubmit"]:hover {
-    color: #2E2548; border-color: #8C76C6; filter: brightness(1.03);
+    color: #2E2548; border-color: rgba(255,255,255,.9);
+    box-shadow: 0 0 0 1px #CDB8EC, 0 20px 36px -14px rgba(120,90,195,.65), var(--soft-rim);
 }
 div.stButton > button[kind="tertiary"] {
-    color: #4A3B73; font-size: 1.15rem; padding: .15rem .4rem; min-height: 0; border-radius: 10px;
-    background: #FFFFFF; border: 1px solid #ECE5F5;
+    color: #4A3B73; font-size: 1.15rem; padding: .15rem .45rem; min-height: 0; border-radius: 12px;
+    background: #FFFFFF; box-shadow: 0 0 0 1px #EEE7F7, 0 8px 18px -12px rgba(110,85,170,.40), var(--soft-rim);
 }
+
+/* ---------- 입력칸 (참고 이미지: 이메일·비밀번호 입력칸) ---------- */
+[data-testid="stWidgetLabel"] p { font-weight: 800 !important; color: #8A7FA3 !important; font-size: .86rem !important; }
+[data-baseweb="input"], [data-baseweb="textarea"], [data-baseweb="select"] > div,
+[data-testid="stNumberInputContainer"] {
+    border-radius: 16px !important; background: rgba(248,244,253,.85) !important;
+    border: 1px solid #DED5EC !important; box-shadow: var(--soft-rim) !important;
+    transition: border-color .15s ease, box-shadow .15s ease;
+}
+[data-baseweb="input"] input, [data-baseweb="textarea"] textarea, [data-baseweb="select"] input { background: transparent !important; }
+[data-baseweb="base-input"] { background: transparent !important; }
+[data-baseweb="input"]:focus-within, [data-baseweb="textarea"]:focus-within, [data-baseweb="select"] > div:focus-within,
+[data-testid="stNumberInputContainer"]:focus-within {
+    border-color: #B7A1E2 !important; box-shadow: 0 0 0 4px rgba(183,161,226,.22), var(--soft-rim) !important;
+}
+[data-testid="stNumberInputContainer"] [data-baseweb="input"] { border: none !important; box-shadow: none !important; background: transparent !important; }
 
 /* ---------- 탭 (입체: 선택하면 새 기능이 열리는 요소) ---------- */
 [data-testid="stTabs"] [role="tablist"] {
-    gap: .45rem; padding: .4rem; border-radius: 16px; border: none !important;
-    background: linear-gradient(180deg, #E9E0F4, #E1D6F0); width: fit-content; max-width: 100%;
-    box-shadow: inset 0 2px 5px rgba(74,59,115,.12), inset 0 -1px 0 rgba(255,255,255,.85); margin-bottom: .8rem;
+    gap: .6rem; padding: .45rem; border-radius: 20px; border: 1px solid #F0EAF8 !important;
+    background: #FAF7FD; width: fit-content; max-width: 100%; margin-bottom: 1rem; overflow: visible;
 }
 [data-testid="stTabs"] [role="tablist"]::after, [data-testid="stTabs"] [role="tablist"]::before { display: none !important; }
 [data-testid="stTab"] > div:not([data-testid]) { display: none !important; }   /* 기본 밑줄 제거 */
 [data-testid="stTab"] {
-    border-radius: 12px; padding: .5rem 1.15rem !important; cursor: pointer;
-    background: linear-gradient(180deg, #FFFFFF, #F1EBF8); border: 1px solid #E6DDF2;
-    box-shadow: inset 0 1px 0 #fff, 0 1px 2px rgba(74,59,115,.10), 0 4px 8px rgba(74,59,115,.08);
-    transition: transform .12s, box-shadow .12s;
+    border-radius: 16px; padding: .6rem 1.3rem !important; cursor: pointer;
+    background: #FFFFFF; border: 1px solid rgba(255,255,255,.95);
+    box-shadow: 0 0 0 1px #EEE7F7, var(--soft-shadow), var(--soft-rim);
+    transition: transform .15s ease, box-shadow .15s ease;
 }
 [data-testid="stTab"]:hover { transform: translateY(-1px);
-    box-shadow: inset 0 1px 0 #fff, 0 2px 3px rgba(74,59,115,.10), 0 8px 14px rgba(74,59,115,.12); }
-[data-testid="stTab"] p { font-weight: 800 !important; color: #65509A !important; margin: 0; }
+    box-shadow: 0 0 0 1px #E4D9F2, var(--soft-shadow-hover), var(--soft-rim); }
+[data-testid="stTab"] p { font-weight: 800 !important; color: #7A6E96 !important; margin: 0; }
 [data-testid="stTab"][aria-selected="true"] {
-    background: var(--grad-accent-strong); border-color: #A891DB;
-    box-shadow: inset 0 1px 0 rgba(255,255,255,.22), 0 3px 6px rgba(74,59,115,.3), 0 10px 18px -6px rgba(74,59,115,.45);
+    background: var(--btn-primary); border-color: rgba(255,255,255,.9);
+    box-shadow: 0 0 0 1px #DCCDF1, 0 16px 30px -14px rgba(120,90,195,.55), var(--soft-rim);
 }
 [data-testid="stTab"][aria-selected="true"] p { color: #2E2548 !important; }
 
@@ -198,14 +232,19 @@ div.stButton > button[kind="tertiary"] {
 [data-testid="stAlertContentInfo"] *, [data-testid="stAlertContentSuccess"] * { color: #3D3456 !important; }
 [data-testid="stAlertContainer"]:has([data-testid="stAlertContentSuccess"]) { border-left: 4px solid #A891DB; }
 
-/* ---------- 기타 요소 (평면) ---------- */
+/* ---------- 기타 요소 ---------- */
 [data-testid="stExpander"] details { border-radius: 14px !important; border: 1px solid #ECE5F5 !important; background: #FFFFFF; }
-[data-testid="stForm"] { border-radius: 18px !important; border: 1px solid #ECE5F5 !important; background: #FFFFFF; }
+[data-testid="stForm"] {
+    border-radius: 24px !important; padding: 1.4rem 1.5rem !important;
+    background: var(--glass-card) !important; border: 1.5px solid rgba(255,255,255,.95) !important;
+    box-shadow: 0 0 0 1px #EDE6F6, 0 22px 44px -26px rgba(110,85,170,.40), var(--soft-rim) !important;
+}
 [data-testid="stChatMessage"] {
     border-radius: 16px; background: #FFFFFF; border: 1px solid #F0EAF7; padding: .7rem .9rem; margin-bottom: .5rem;
 }
 [data-testid="stDataFrame"] { border-radius: 14px; overflow: hidden; border: 1px solid #ECE5F5; }
-[data-testid="stChatInput"] > div { border-radius: 16px !important; }
+[data-testid="stChatInput"] > div { border-radius: 18px !important; background: rgba(248,244,253,.9) !important;
+    border: 1px solid #DED5EC !important; box-shadow: 0 14px 30px -18px rgba(110,85,170,.35), var(--soft-rim) !important; }
 </style>
 """
 
