@@ -87,7 +87,7 @@ def render_detail(project_id: int) -> None:
         latest = casting_model.get_results_by_project(project_id)
         if latest:
             for r in latest:
-                row_col, btn_col = st.columns([4, 1.2], vertical_alignment="center")
+                row_col, btn_col = st.columns([3, 1.5], vertical_alignment="center")
                 with row_col:
                     ui.html_block(f'<div class="cm-row" style="margin:.35rem 0">'
                                   f'{ui.avatar(r["actor_name"], r["actor_image"], 36)}'

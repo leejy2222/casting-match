@@ -61,12 +61,16 @@ def genre_bar(distribution: dict[str, int]) -> go.Figure:
 
 
 def history_line(rows: list[dict]) -> go.Figure:
-    """배우별 매칭 이력 점수 추이."""
+    """배우별 매칭 이력 점수 추이 (매칭 순서대로, x축은 '작품명 + 일시' 라벨)."""
     rows = list(reversed(rows))
+    labels = [f"{i}. {r['project_title']}<br>{str(r['matched_at'])[5:16]}" for i, r in enumerate(rows, start=1)]
     fig = go.Figure(go.Scatter(
-        x=[r["matched_at"] for r in rows], y=[r["total_score"] for r in rows], mode="lines+markers",
-        text=[f"{r['project_title']} ({r['rank']}위)" for r in rows],
-        hovertemplate="%{text}<br>%{y:.1f}점<extra></extra>", line_color="#C94C4C"))
-    fig.update_layout(title="매칭 점수 추이", height=280, yaxis=dict(range=[0, 105], gridcolor="#ECECEC"),
-                      **_LAYOUT)
+        x=labels, y=[r["total_score"] for r in rows], mode="lines+markers+text",
+        text=[f"{r['total_score']:.1f}" for r in rows], textposition="top center",
+        customdata=[f"{r['project_title']} · {r['role_name']} ({r['rank']}위)" for r in rows],
+        hovertemplate="%{customdata}<br>%{y:.1f}점<extra></extra>",
+        line=dict(color="#C94C4C", width=2.5), marker=dict(size=9, color="#111111")))
+    fig.update_layout(title="매칭 점수 추이", height=300,
+                      xaxis=dict(type="category", tickfont=dict(size=11)),
+                      yaxis=dict(range=[0, 110], gridcolor="#ECECEC"), **_LAYOUT)
     return fig

@@ -238,7 +238,6 @@ div.stButton > button[kind="tertiary"] {
 [data-testid="stDataFrame"] { border-radius: 20px; overflow: hidden; box-shadow: var(--neu-sm); }
 [data-testid="stChatInput"] > div { border-radius: 999px !important; background: #EFEFEF !important; border: none !important;
                                     box-shadow: var(--neu-inset) !important; }
-[data-testid="stVerticalBlock"] { overflow: visible; }
 </style>
 """
 
