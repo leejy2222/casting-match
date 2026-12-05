@@ -10,7 +10,7 @@ from services import ai_service, chat_service
 from services.recommendation_service import run_matching
 from utils import charts, ui
 
-PAGE = "pages/3_AI캐스팅매칭.py"
+PAGE = "views/3_AI캐스팅매칭.py"
 ui.setup_page("AI 캐스팅 매칭", "✨", PAGE)
 
 ss = st.session_state
@@ -45,14 +45,14 @@ def render_result_cards(results: list[dict], key_prefix: str) -> None:
             <div style="flex:1;min-width:220px">
               <div style="font-size:1.35rem;font-weight:800">{ui.esc(a['name'])}
                 {'<span class="cm-chip amber">BEST MATCH</span>' if r['rank'] == 1 else ''}</div>
-              <div class="meta" style="color:#64748B;font-size:.85rem">{a['age']}세 · {ui.esc(a['gender'])} ·
+              <div class="meta" style="color:#71717A;font-size:.85rem">{a['age']}세 · {ui.esc(a['gender'])} ·
                 경력 {a['experience_years']}년</div>
               <div style="margin-top:.4rem">{ui.chips(a['genres'])}{ui.chips(a['acting_style'], 'amber')}</div>
-              <div style="margin-top:.7rem" class="cm-reason"><b style="font-size:.78rem;color:#6366F1">
+              <div style="margin-top:.7rem" class="cm-reason"><b style="font-size:.78rem;color:#3F3F46">
                 추천 이유 · {src}</b><br>{ui.esc(r['reason'])}</div>
             </div>
             <div style="width:240px">
-              <div style="text-align:right"><span style="color:#94A3B8;font-size:.8rem">최종 적합도</span><br>
+              <div style="text-align:right"><span style="color:#A1A1AA;font-size:.8rem">최종 적합도</span><br>
                 <span class="cm-total">{r['total']:.1f}</span>{ui.grade_html(r['total'])}</div>
               <div style="margin-top:.6rem">{ui.score_bars(r['scores'])}</div>
             </div>
@@ -81,7 +81,7 @@ def render_project_matching() -> None:
     projects = project_model.list_projects()
     if not projects:
         st.warning("등록된 작품이 없습니다. 먼저 작품을 등록하거나 챗봇 탭을 이용하세요.")
-        st.page_link("pages/2_작품관리.py", label="작품 관리로 이동", icon="🎞️")
+        st.page_link("views/2_작품관리.py", label="작품 관리로 이동", icon="🎞️")
         return
 
     ids = [p["project_id"] for p in projects]
@@ -95,12 +95,12 @@ def render_project_matching() -> None:
         project_id = st.selectbox("매칭할 작품 · 배역", ids, index=index, format_func=labels.get)
         ss.match_project_id = project_id
         project = project_model.get_project(project_id)
-        with st.container(border=True):
+        with st.container(border=True, key="card_match_project"):
             ui.html_block(ui.project_profile_html(project))
 
     with right:
         ui.section("② 매칭 실행")
-        with st.container(border=True):
+        with st.container(border=True, key="card_match_run"):
             use_ai = st.toggle("생성형 AI로 추천 이유 작성", value=AI_OK, disabled=not AI_OK,
                                help="OPENAI_API_KEY가 설정된 경우에만 사용할 수 있습니다.")
             if not AI_OK:
@@ -161,10 +161,10 @@ def _chat_result_row(r: dict) -> str:
     top = " top" if r["rank"] == 1 else ""
     return ui.compact(f"""
     <div class="cm-chatres{top}"><div class="cm-row" style="gap:.75rem">
-      <div style="font-weight:900;color:{'#F59E0B' if r['rank'] == 1 else '#94A3B8'};width:1.4rem">{r['rank']}</div>
+      <div style="font-weight:900;color:{'#09090B' if r['rank'] == 1 else '#A1A1AA'};width:1.4rem">{r['rank']}</div>
       {ui.avatar(a['name'], a.get('profile_image'), 42)}
       <div style="flex:1"><b>{ui.esc(a['name'])}</b>
-        <span style="color:#64748B;font-size:.8rem"> {a['age']}세 · {ui.esc(a['gender'])} · 경력 {a['experience_years']}년</span>
+        <span style="color:#71717A;font-size:.8rem"> {a['age']}세 · {ui.esc(a['gender'])} · 경력 {a['experience_years']}년</span>
         <div>{ui.chips(a['genres'])}{ui.chips(a['acting_style'], 'amber')}</div></div>
       <div style="text-align:right"><span class="cm-total" style="font-size:1.45rem">{r['total']:.1f}</span>
         {ui.grade_html(r['total'])}</div>
@@ -210,7 +210,7 @@ def render_save_panel(cond: dict) -> None:
                         st.error(str(e))
         if ss.chat_saved:
             st.success(f"'{ss.chat_saved['title']}' 작품이 등록되고 매칭 결과가 저장되었습니다.")
-            st.page_link("pages/4_매칭기록.py", label="매칭 기록에서 보기", icon="🗂️")
+            st.page_link("views/4_매칭기록.py", label="매칭 기록에서 보기", icon="🗂️")
 
 
 def render_chat() -> None:
@@ -235,7 +235,7 @@ def render_chat() -> None:
                    "\"초기화\"라고 하면 처음부터 시작합니다.")
 
     with chat_col:
-        box = st.container(height=620, border=True)
+        box = st.container(height=620, border=True, key="card_chatbox")
         with box:
             with st.chat_message("assistant", avatar="🎬"):
                 st.markdown("안녕하세요, **CASTING MATCH AI 캐스팅 디렉터**입니다. 찾고 계신 배역을 자유롭게 설명해 주세요. "

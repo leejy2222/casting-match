@@ -189,7 +189,7 @@ casting-match/
 │   ├── chat_service.py           # 챗봇: 자연어 → 캐스팅 조건 해석, 대화 누적, 추천
 │   └── recommendation_service.py # 추천 이유 생성(AI/템플릿) + 매칭 실행·저장
 │
-├── pages/                        # Streamlit 페이지
+├── views/                        # Streamlit 페이지 (app.py에서 st.navigation으로 등록)
 │   ├── home.py                   # HOME (메인 대시보드)
 │   ├── 1_배우관리.py
 │   ├── 2_작품관리.py

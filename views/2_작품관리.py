@@ -8,7 +8,7 @@ from utils import ui
 from utils.helpers import (GENRES, PROJECT_GENDERS, PROJECT_STATUSES, SKILL_SUGGESTIONS,
                            STYLE_SUGGESTIONS, join_tags, split_tags)
 
-ui.setup_page("작품 관리", "🎞️", "pages/2_작품관리.py")
+ui.setup_page("작품 관리", "🎞️", "views/2_작품관리.py")
 
 ss = st.session_state
 ss.setdefault("project_detail", None)
@@ -76,7 +76,7 @@ def render_detail(project_id: int) -> None:
             st.rerun()
     if b2.button("✨ 이 작품으로 매칭", type="primary"):
         ss.match_project_id = project_id
-        st.switch_page("pages/3_AI캐스팅매칭.py")
+        st.switch_page("views/3_AI캐스팅매칭.py")
 
     left, right = st.columns([3, 2], gap="large")
     with left:
@@ -92,12 +92,12 @@ def render_detail(project_id: int) -> None:
                     ui.html_block(f'<div class="cm-row" style="margin:.35rem 0">'
                                   f'{ui.avatar(r["actor_name"], r["actor_image"], 36)}'
                                   f'<div style="flex:1"><b>{r["rank"]}위 {ui.esc(r["actor_name"])}</b>'
-                                  f'<div style="font-size:.78rem;color:#64748B">{r["actor_age"]}세 · '
+                                  f'<div style="font-size:.78rem;color:#71717A">{r["actor_age"]}세 · '
                                   f'{ui.esc(r["actor_genres"])}</div></div>'
-                                  f'<b style="color:#4F46E5">{r["total_score"]:.1f}</b></div>')
+                                  f'<b style="color:#18181B">{r["total_score"]:.1f}</b></div>')
                 with btn_col:
                     ui.actor_profile_button(r["actor_id"], r["actor_name"], f"pj_prof_{r['match_id']}",
-                                            "pages/2_작품관리.py", label="프로필")
+                                            "views/2_작품관리.py", label="프로필")
             st.caption(f"매칭 일시: {latest[0]['matched_at']}")
         else:
             st.info("아직 매칭을 실행하지 않았습니다.")
@@ -124,7 +124,7 @@ def render_detail(project_id: int) -> None:
 
 
 def render_list() -> None:
-    with st.container(border=True):
+    with st.container(border=True, key="card_project_filter"):
         f1, f2, f3 = st.columns([3, 1.5, 1.5])
         kw = f1.text_input("검색", placeholder="작품명 또는 배역명")
         status = f2.selectbox("모집 상태", ["전체"] + PROJECT_STATUSES)
@@ -145,7 +145,7 @@ def render_list() -> None:
                     st.rerun()
                 if c2.button("매칭 실행", key=f"pm_{p['project_id']}", width="stretch"):
                     ss.match_project_id = p["project_id"]
-                    st.switch_page("pages/3_AI캐스팅매칭.py")
+                    st.switch_page("views/3_AI캐스팅매칭.py")
                 st.caption(f"매칭 {p['match_runs']}회 · 등록 {p['created_at'][:10]}")
 
     with st.expander("표로 보기"):

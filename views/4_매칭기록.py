@@ -7,7 +7,7 @@ from models import casting as casting_model
 from models import project as project_model
 from utils import charts, ui
 
-ui.setup_page("매칭 기록", "🗂️", "pages/4_매칭기록.py")
+ui.setup_page("매칭 기록", "🗂️", "views/4_매칭기록.py")
 ss = st.session_state
 ss.setdefault("runs_table_ver", 0)
 ui.page_back()
@@ -31,7 +31,7 @@ with tab_runs:
     runs = casting_model.list_runs()
     if not runs:
         st.info("저장된 매칭 기록이 없습니다.")
-        st.page_link("pages/3_AI캐스팅매칭.py", label="AI 캐스팅 매칭 실행하기", icon="✨")
+        st.page_link("views/3_AI캐스팅매칭.py", label="AI 캐스팅 매칭 실행하기", icon="✨")
     else:
         df = pd.DataFrame(runs)[["run_id", "matched_at", "project_title", "role_name", "top_actor",
                                  "best_score", "result_count", "reason_source"]]
@@ -82,7 +82,7 @@ with tab_project:
                              f'</div>', unsafe_allow_html=True)
                 with col:
                     ui.actor_profile_button(r["actor_id"], r["actor_name"], f"hist_prof_{r['match_id']}",
-                                            "pages/4_매칭기록.py", label="프로필")
+                                            "views/4_매칭기록.py", label="프로필")
             result_table(rows)
         else:
             result_table(rows, {"matched_at": "매칭 일시"})

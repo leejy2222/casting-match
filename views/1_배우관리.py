@@ -8,7 +8,7 @@ from utils import charts, ui
 from utils.helpers import (ACTOR_GENDERS, GENRES, SKILL_SUGGESTIONS, STYLE_SUGGESTIONS, delete_image,
                            join_tags, save_uploaded_image, split_tags)
 
-ui.setup_page("배우 관리", "🎭", "pages/1_배우관리.py")
+ui.setup_page("배우 관리", "🎭", "views/1_배우관리.py")
 
 PAGE_SIZE = 12
 ss = st.session_state
@@ -94,7 +94,7 @@ def render_detail(actor_id: int) -> None:
                       f'{ui.avatar(actor["name"], actor.get("profile_image"), 150)}</div>')
     with head_r:
         ui.html_block(f'<div style="font-size:1.8rem;font-weight:800">{ui.esc(actor["name"])}'
-                      f' <span style="font-size:.9rem;color:#94A3B8">#{actor["actor_id"]}</span></div>')
+                      f' <span style="font-size:.9rem;color:#A1A1AA">#{actor["actor_id"]}</span></div>')
         ui.html_block(ui.actor_profile_html(actor))
 
     t_hist, t_edit, t_del = st.tabs(["📈 매칭 이력", "✏️ 정보 수정", "🗑️ 삭제"])
@@ -138,7 +138,7 @@ def render_detail(actor_id: int) -> None:
 
 # ================================================================ 목록 화면
 def render_list() -> None:
-    with st.container(border=True):
+    with st.container(border=True, key="card_actor_filter"):
         f1, f2, f3, f4 = st.columns([2, 3, 1.4, 2.4])
         name = f1.text_input("이름 검색", placeholder="배우 이름")
         genres = f2.multiselect("장르 필터", GENRES, placeholder="전체 장르")

@@ -11,7 +11,7 @@ from models import project as project_model
 from services import ai_service
 from utils import charts, ui
 
-ui.setup_page("HOME", "🎬", "pages/home.py")
+ui.setup_page("HOME", "🎬", "views/home.py")
 ui.page_back()
 
 ui.hero(
@@ -42,13 +42,13 @@ for col, (label, value, sub) in zip(cols, cards):
 # ---------------------------------------------------------------- 바로가기
 ui.section("주요 기능 바로가기")
 links = [
-    ("pages/1_배우관리.py", "배우 관리", "🎭", "배우 등록·검색·프로필 관리"),
-    ("pages/2_작품관리.py", "작품 관리", "🎞️", "작품과 모집 배역 등록"),
-    ("pages/3_AI캐스팅매칭.py", "AI 캐스팅 매칭", "✨", "조건 분석 후 TOP 5 추천"),
-    ("pages/4_매칭기록.py", "매칭 기록", "🗂️", "과거 추천 결과 조회"),
+    ("views/1_배우관리.py", "배우 관리", "🎭", "배우 등록·검색·프로필 관리"),
+    ("views/2_작품관리.py", "작품 관리", "🎞️", "작품과 모집 배역 등록"),
+    ("views/3_AI캐스팅매칭.py", "AI 캐스팅 매칭", "✨", "조건 분석 후 TOP 5 추천"),
+    ("views/4_매칭기록.py", "매칭 기록", "🗂️", "과거 추천 결과 조회"),
 ]
-for col, (page, label, icon, desc) in zip(st.columns(4), links):
-    with col.container(border=True):
+for i, (col, (page, label, icon, desc)) in enumerate(zip(st.columns(4), links)):
+    with col.container(border=True, key=f"card_link_{i}"):
         st.page_link(page, label=f"**{label}**", icon=icon)
         st.caption(desc)
 
@@ -66,7 +66,7 @@ with left:
                          "최고 점수", min_value=0, max_value=100, format="%.1f")})
     else:
         st.info("아직 매칭 기록이 없습니다. **AI 캐스팅 매칭** 메뉴에서 첫 매칭을 실행해 보세요.")
-        st.page_link("pages/3_AI캐스팅매칭.py", label="AI 캐스팅 매칭 시작하기 →", icon="✨")
+        st.page_link("views/3_AI캐스팅매칭.py", label="AI 캐스팅 매칭 시작하기 →", icon="✨")
 
     ui.section("모집중인 작품")
     open_projects = project_model.list_projects(status="모집중")[:3]
